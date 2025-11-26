@@ -1,0 +1,55 @@
+footer {
+    background: #212121;
+    color: #ccc;
+    padding: 30px 50px;
+    font-size: 13px;
+}
+
+.footer-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.footer-info {
+    margin-bottom: 8px;
+}
+
+.footer-links,
+.footer-info {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #41b8e6;
+    text-decoration: none;
+}
+
+.footer-social-title {
+    margin-bottom: 8px;
+}
+
+.footer-social-icons {
+    display: flex;
+    gap: 16px;
+}
+
+.footer-social-icons img {
+    width: 32px;
+}
+
+.help-container {
+    position: relative
+}
+
+.help-image {
+    position: absolute;
+    top: -80px;
+    right: 0;
+    width: 130px;
+    height: 130px;
+    z-index: 10;
+    cursor: pointer;
+}

@@ -1,42 +1,67 @@
 <template>
-  <div>
-    <v-form @submit.prevent="submit">
-      <v-text-field
-        v-model="form.email"
-        label="Correo electrónico"
-        variant="outlined"
-        :error-messages="v$.email.$errors.map((e) => e.$message)"
-        @blur="v$.email.$touch"
-        prepend-inner-icon="mdi-email-outline"
-        class="mb-4"
-        clearable
-        density="comfortable"
-      />
+  <layout>
+    <div>
+      <div class="login-wrapper">
+        <div class="login-card">
+          <div class="login-title">
+            <img
+              :src="'/images/logo-conecta.png'"
+              class="logo"
+              alt="Conecta Logo"
+            />
+          </div>
 
-      <v-text-field
-        v-model="form.password"
-        label="Contraseña"
-        variant="outlined"
-        :error-messages="v$.password.$errors.map((e) => e.$message)"
-        @blur="v$.password.$touch"
-        type="password"
-        prepend-inner-icon="mdi-lock-outline"
-        class="mb-4"
-        clearable
-        density="comfortable"
-      />
+          <form @submit.prevent="submit">
+            <div class="input-group">
+              <label>Correo electrónico</label>
+              <input
+                v-model="form.email"
+                type="email"
+                placeholder="test@gmail.com"
+                @blur="v$.email.$touch"
+              />
 
-      <v-btn
-        type="submit"
-        color="primary"
-        block
-        class="mt-6 login-btn"
-        size="large"
-      >
-        Continuar
-      </v-btn>
-    </v-form>
-  </div>
+              <div v-if="v$.email.$error" class="error-text">
+                <div v-for="e in v$.email.$errors" :key="e.$uid">
+                  {{ e.$message }}
+                </div>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Contraseña</label>
+              <input
+                v-model="form.password"
+                type="password"
+                placeholder="*********"
+                @blur="v$.password.$touch"
+              />
+
+              <div v-if="v$.password.$error" class="error-text">
+                <div v-for="e in v$.password.$errors" :key="e.$uid">
+                  {{ e.$message }}
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <a href="#" class="login-small">Olvidé mi contraseña</a>
+            </div>
+
+            <div class="mb-5">
+              <a href="#" class="login-small decoration-none">
+                ¿Necesitas ayuda?
+              </a>
+            </div>
+
+            <div class="text-right">
+              <button class="btn-login" type="submit">Continuar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </layout>
 </template>
 
 <script setup>
@@ -44,6 +69,7 @@ import { reactive } from "vue";
 import { router } from "@inertiajs/vue3";
 import { useVuelidate } from "@vuelidate/core";
 import { required, email } from "@vuelidate/validators";
+import { mdiAccount, mdiHome } from "@mdi/js";
 
 const form = reactive({
   email: "",
@@ -71,3 +97,6 @@ const submit = async () => {
   });
 };
 </script>
+
+<style>
+</style>
