@@ -13,24 +13,32 @@ class RewardCatalogController extends Controller
         $client = new SoapClient(env('TESTFIDELY_CUSTOMER_AREA_URL'));
 
         $array = [
-            'sessionID' => session('sessionID'),
-            'catalogId' => '',
-            'prizeID' => '',
-            'categoryId' => '',
-            'prizeEnabled' => '',
-            'prizeCode' => '',
-            'useBalanceCustomer' => '',
-            'pagination' => 1,
-            'onlyOutstandingPrize' => '',
-            'filterKind' => '',
-            'lastDays' => '',
-            'prizesCount' => 100,
-            'onlyForGift' => '',
+            'sessionID'              => session('sessionID'),
+            'catalogId'              => '',
+            'prizeID'                => '',
+            'categoryId'             => '',
+            // 'prizeEnabled'           => '',
+            'prizeCode'              => '',
+            'useBalanceCustomer'     => '',
+            'onlyOutstandingPrize'   => '',
+            'filterKind'             => '',
+            'lastDays'               => '',
+            'prizesCount'            => '',
+            'onlyForGift'            => '',
             'showOnlyPrizeNotExceed' => '',
+            'pagination'             => [
+                'InitLimit' => 0,
+                'rowCount'  => 100,
+                'orders'    => [
+                    [
+                        'columnName' => '',
+                        'criterial'  => '',
+                    ]
+                ],
+            ]
         ];
 
         $response = $client->GetPrizesByCustomer($array);
-
         dd($response);
 
         return Inertia::render('RewardsCatalog');

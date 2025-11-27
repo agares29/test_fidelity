@@ -1,6 +1,6 @@
 <template>
   <layout>
-    <div>
+    <div class="login-background">
       <div class="login-wrapper">
         <div class="login-card">
           <div class="login-title">
@@ -65,11 +65,11 @@
 </template>
 
 <script setup>
-import { reactive } from "vue";
+import { reactive, onMounted } from "vue";
 import { router } from "@inertiajs/vue3";
+import axios from "axios";
 import { useVuelidate } from "@vuelidate/core";
 import { required, email } from "@vuelidate/validators";
-import { mdiAccount, mdiHome } from "@mdi/js";
 
 const form = reactive({
   email: "",
@@ -81,6 +81,15 @@ const rules = {
   password: { required },
 };
 
+onMounted(() => {
+  window.dataLayer = window.dataLayer || [];
+  dataLayer.push({
+    event: "page_view_custom",
+    page_url: route("show-login-form"),
+    page_name: "Login",
+  });
+});
+
 const v$ = useVuelidate(rules, form);
 
 const submit = async () => {
@@ -91,10 +100,34 @@ const submit = async () => {
     return;
   }
 
-  router.post(route("login"), {
-    email: form.email,
-    password: form.password,
-  });
+  /* axios
+    .post(route("login"), {
+      email: form.email,
+      password: form.password,
+    })
+    .then((response) => {
+      router.visit(route("rewards-catalog.index"));
+    })
+    .catch((error) => {
+      // TODO: Mostrar los errores en la interfaz de usuario
+      console.log("Login failed", error.response.data);
+    }); */
+
+  router.post(
+    route("login"),
+    {
+      email: form.email,
+      password: form.password,
+    },
+    {
+      onSuccess: () => {
+        console.log("Login successful");
+      },
+      onError: (errors) => {
+        console.log("Login failed", errors);
+      },
+    }
+  );
 };
 </script>
 

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('alliances', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('description');
             $table->boolean('status')->default(1);
             $table->date('usage_date')->nullable();
             $table->date('registration_date');

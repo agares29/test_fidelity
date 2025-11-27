@@ -11,7 +11,7 @@ class AllianceController extends Controller
 {
     public function index(Request $request)
     {
-        $alliances = Alliance::where('status', 1)->get();
+        $alliances = Alliance::where('status', 1)->paginate(6);
 
         return response()->json([
             'status'    => 'success',
