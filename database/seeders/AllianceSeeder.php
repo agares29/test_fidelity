@@ -11,12 +11,13 @@ class AllianceSeeder extends Seeder
     public function run()
     {
         $alliances = [];
-        for ($i = 1; $i <= 30; $i++) {
+        for ($i = 1; $i <= 80; $i++) {
             $alliances[] = [
                 'name' => 'Alliance ' . $i,
                 'status' => 1,
                 'registration_date' => now(),
-                'description' => 'Descripción de la alianza número ' . $i,
+                'description' => 'Descripción alianza ' . $i,
+                'client_category_id' => rand(1, 3),
             ];
         }
 

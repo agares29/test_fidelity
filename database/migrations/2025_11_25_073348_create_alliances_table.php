@@ -18,7 +18,10 @@ return new class extends Migration
             $table->boolean('status')->default(1);
             $table->date('usage_date')->nullable();
             $table->date('registration_date');
+            $table->unsignedBigInteger('client_category_id');
             $table->timestamps();
+
+            $table->foreign('client_category_id')->references('id')->on('client_categories');
         });
     }
 

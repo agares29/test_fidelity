@@ -7,136 +7,169 @@
         tus puntos por bonos para pagar tu factura de energía y muchos premios
         más.
       </p>
+
       <div class="catalog-controls row">
         <div class="col-6">
           <input
             type="text"
+            v-model="search"
             class="catalog-search"
             placeholder="Buscar premios..."
           />
         </div>
+
         <div class="col-6 catalog-sort">
-          <select>
-            <option>Ordenar por</option>
-            <option>De menor a mayor costo</option>
-            <option>De mayor a menor costo</option>
-            <option>De la A a la Z</option>
-            <option>De la Z a la A</option>
+          <select v-model="sortOption">
+            <option value="">Ordenar por</option>
+            <option value="asc-cost">De menor a mayor costo</option>
+            <option value="desc-cost">De mayor a menor costo</option>
+            <option value="az">De la A a la Z</option>
+            <option value="za">De la Z a la A</option>
           </select>
+
           <button class="catalog-close">✕</button>
         </div>
       </div>
+
       <div class="row">
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="Cinépolis VIP"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">Cinépolis VIP Entrada</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
+        <div class="col-12" v-if="search">
+          Resultados de Búsqueda
+          <div>{{ search }}</div>
+          <div v-if="paginatedList.length == 0">
+            Parece que no hay coincidencias. Intenta con otros filtros o
+            palabras
           </div>
         </div>
-        <div class="col-3">
+
+        <div class="col-3" v-for="item in paginatedList" :key="item.id">
           <div class="catalog-item">
             <img
-              src="https://picsum.photos/200/300"
-              alt="Liverpool"
+              :src="item.pathImageAbsolute"
+              :alt="item.name"
               class="catalog-img"
             />
-            <h2 class="catalog-item-title">Liverpool $1000.00 MXN</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
-          </div>
-        </div>
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="Starbucks"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">Palacio de Hierro $1000.00 MXN</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
-          </div>
-        </div>
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="Starbucks"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">Starbucks</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
-          </div>
-        </div>
-        <!-- Repite más .col-3 para más premios -->
-      </div>
-      <div class="row">
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="MacStore"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">MacStore</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
-          </div>
-        </div>
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="Spotify"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">Spotify $3000.00 MXN</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
-          </div>
-        </div>
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="GAP"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">GAP</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
-          </div>
-        </div>
-        <div class="col-3">
-          <div class="catalog-item">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="INNOVASPORT"
-              class="catalog-img"
-            />
-            <h2 class="catalog-item-title">INNOVASPORT</h2>
-            <div class="catalog-points">500 <span>Puntos</span></div>
-            <button class="catalog-btn">Ver más</button>
+            <h2 class="catalog-item-title">{{ item.name }}</h2>
+            <div class="catalog-points">
+              {{ item.points }} <span>Puntos</span>
+            </div>
+            <button class="catalog-btn" @click="seeMore(item)">Ver más</button>
           </div>
         </div>
       </div>
+
       <div class="catalog-pagination">
-        <button>&lt;&lt;</button>
-        <button>&lt;</button>
-        <span>1</span>
-        <span>2</span>
-        <span class="active">3</span>
-        <span>4</span>
-        <button>&gt;</button>
-        <button>&gt;&gt;</button>
+        <button @click="goToPage(1)" :disabled="currentPage === 1">
+          &laquo;
+        </button>
+        <button
+          @click="goToPage(currentPage - 1)"
+          :disabled="currentPage === 1"
+        >
+          &lt;
+        </button>
+        <span
+          v-for="page in totalPages"
+          :key="page"
+          :class="{ active: page === currentPage }"
+          @click="goToPage(page)"
+        >
+          {{ page }}
+        </span>
+        <button
+          @click="goToPage(currentPage + 1)"
+          :disabled="currentPage === totalPages"
+        >
+          &gt;
+        </button>
+        <button
+          @click="goToPage(totalPages)"
+          :disabled="currentPage === totalPages"
+        >
+          &raquo;
+        </button>
       </div>
     </section>
   </layout>
 </template>
+
+<script setup>
+import { ref, computed, watch, onMounted } from "vue";
+import { pushToDataLayer } from "../utils/dataLayer";
+
+const props = defineProps({
+  prizeList: Array,
+});
+
+const originalList = ref([]);
+const search = ref("");
+const sortOption = ref("");
+const currentPage = ref(1);
+const pageSize = 8;
+
+onMounted(() => {
+  pushToDataLayer({
+    event: "page_view_custom",
+    page_url: route("rewards-catalog.index"),
+    page_name: "Rewards",
+  });
+
+  originalList.value = [...props.prizeList];
+});
+
+const seeMore = (item) => {
+  pushToDataLayer({
+    event: "cta_click",
+    status: "success_redeem",
+    price_name: item.name,
+  });
+};
+
+const sortedList = computed(() => {
+  let list = [...originalList.value];
+  switch (sortOption.value) {
+    case "asc-cost":
+      list.sort((a, b) => a.points - b.points);
+      break;
+    case "desc-cost":
+      list.sort((a, b) => b.points - a.points);
+      break;
+    case "az":
+      list.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    case "za":
+      list.sort((a, b) => b.name.localeCompare(a.name));
+      break;
+    default:
+      break;
+  }
+  return list;
+});
+
+const filteredList = computed(() =>
+  sortedList.value.filter((item) =>
+    item.name.toLowerCase().includes(search.value.toLowerCase())
+  )
+);
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(filteredList.value.length / pageSize))
+);
+
+const paginatedList = computed(() =>
+  filteredList.value.slice(
+    (currentPage.value - 1) * pageSize,
+    currentPage.value * pageSize
+  )
+);
+
+const goToPage = (page) => {
+  if (page < 1 || page > totalPages.value) return;
+  currentPage.value = page;
+};
+
+watch([search, sortOption, totalPages], () => {
+  if (currentPage.value > totalPages.value) {
+    currentPage.value = totalPages.value;
+  }
+});
+</script>

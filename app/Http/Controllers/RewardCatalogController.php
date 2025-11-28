@@ -39,8 +39,10 @@ class RewardCatalogController extends Controller
         ];
 
         $response = $client->GetPrizesByCustomer($array);
-        dd($response);
+        // dd($response);
 
-        return Inertia::render('RewardsCatalog');
+        return Inertia::render('RewardsCatalog', [
+            'prizeList' => $response->prizeList
+        ]);
     }
 }

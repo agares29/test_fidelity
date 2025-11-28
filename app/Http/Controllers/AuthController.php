@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use SoapClient;
 
-class LoginController extends Controller
+class AuthController extends Controller
 {
     public function showLoginForm()
     {
@@ -23,10 +23,8 @@ class LoginController extends Controller
             $synchro = $this->synchro();
             $customer = $this->makeLogin($synchro, $customerList, $data);
 
-            // return response()->json(['status' => 'success'], 200);
             return redirect()->route('rewards-catalog.index');
         } catch (\Exception $e) {
-            // return response()->json(['status' => 'error', 'error' => $e->getMessage()], 401);
             return redirect()->back()->withErrors(['login_error' => $e->getMessage()]);
         }
     }
@@ -54,8 +52,6 @@ class LoginController extends Controller
     public function searchCustomer($session, $data)
     {
         $client = new SoapClient(env('TESTFIDELY_GENERAL_URL'));
-
-        session(['sessionID2' => $session->sessionID]);
 
         $array = [
             'sessionID'      => $session->sessionID,
@@ -130,7 +126,15 @@ class LoginController extends Controller
         }
 
         session(['sessionID' => $synchro->session]);
+        session(['category' => $response->customer->category]);
 
         return $response;
+    }
+
+    public function logout(Request $request)
+    {
+        $request->session()->flush();
+
+        return redirect()->route('show-login-form');
     }
 }

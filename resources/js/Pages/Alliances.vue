@@ -44,14 +44,36 @@
       </div>
 
       <div class="alliances-results">1 – 6 de 21 Resultados</div>
-      <div class="alliances-pagination">
-        <button>&lt;</button>
-        <span class="active">1</span>
-        <span>2</span>
-        <span>3</span>
-        <span>4</span>
-        <button>&gt;</button>
-        <button>&gt;&gt;</button>
+      <div class="catalog-pagination">
+        <button @click="goToPage(1)" :disabled="currentPage === 1">
+          &laquo;
+        </button>
+        <button
+          @click="goToPage(currentPage - 1)"
+          :disabled="currentPage === 1"
+        >
+          &lt;
+        </button>
+        <span
+          v-for="page in totalPages"
+          :key="page"
+          :class="{ active: page === currentPage }"
+          @click="goToPage(page)"
+        >
+          {{ page }}
+        </span>
+        <button
+          @click="goToPage(currentPage + 1)"
+          :disabled="currentPage === totalPages"
+        >
+          &gt;
+        </button>
+        <button
+          @click="goToPage(totalPages)"
+          :disabled="currentPage === totalPages"
+        >
+          &raquo;
+        </button>
       </div>
     </section>
 
@@ -74,12 +96,12 @@
 <script setup>
 import axios from "axios";
 import { onMounted, ref } from "vue";
+import { pushToDataLayer } from "../utils/dataLayer";
 
 const alliances = ref([]);
 
 onMounted(() => {
-  window.dataLayer = window.dataLayer || [];
-  dataLayer.push({
+  pushToDataLayer({
     event: "page_view_custom",
     page_url: route("alliances.index"),
     page_name: "Alliances",
@@ -90,13 +112,27 @@ onMounted(() => {
   getAlliances();
 });
 
-const page = ref(1);
+const setApiToken = () => {
+  axios
+    .post(route("api.login"), {
+      username: "operator",
+      password: "operator",
+    })
+    .then((response) => {
+      sessionStorage.setItem("api_token", response.data.token);
+    });
+};
+
+const currentPage = ref(1);
+const totalPages = ref(0);
+const totalAlliances = ref(0);
+const perPage = ref(0);
 
 const getAlliances = () => {
   axios
     .get(
       route("api.alliances.index", {
-        page: page.value,
+        page: currentPage.value,
       }),
       {
         headers: {
@@ -106,29 +142,24 @@ const getAlliances = () => {
     )
     .then((response) => {
       alliances.value = response.data.alliances.data;
+      totalPages.value = response.data.alliances.last_page;
+      totalAlliances.value = response.data.alliances.total;
+      perPage.value = response.data.alliances.per_page;
+
+      if (currentPage.value > totalPages.value) {
+        currentPage.value = totalPages.value;
+      }
     });
 };
 
-const setApiToken = () => {
-  axios
-    .post(route("api.login"), {
-      username: "operator",
-      password: "operator",
-    })
-    .then((response) => {
-      console.log(response.data.token);
-      sessionStorage.setItem("api_token", response.data.token);
-    });
+const goToPage = (page) => {
+  if (page < 1 || page > totalPages.value) return;
+  currentPage.value = page;
+
+  getAlliances();
 };
 
 const markUsage = (alliance) => {
-  window.dataLayer = window.dataLayer || [];
-  dataLayer.push({
-    event: "cta_click",
-    status: "success_redeem",
-    price_name: alliance.name,
-  });
-
   axios
     .post(
       route("api.alliances.mark-usage", alliance.id),
@@ -140,8 +171,22 @@ const markUsage = (alliance) => {
       }
     )
     .then((response) => {
+      pushToDataLayer({
+        event: "cta_click",
+        status: "success_redeem",
+        price_name: alliance.name,
+      });
+
       showDialog.value = true;
-      // getAlliances();
+
+      totalAlliances.value -= 1;
+      totalPages.value = Math.ceil(totalAlliances.value / perPage.value);
+
+      if (currentPage.value > totalPages.value) {
+        currentPage.value = totalPages.value;
+      }
+
+      getAlliances();
     });
 };
 

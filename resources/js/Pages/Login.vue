@@ -70,10 +70,11 @@ import { router } from "@inertiajs/vue3";
 import axios from "axios";
 import { useVuelidate } from "@vuelidate/core";
 import { required, email } from "@vuelidate/validators";
+import { pushToDataLayer } from "../utils/dataLayer";
 
 const form = reactive({
-  email: "",
-  password: "",
+  email: "gerardo.lopez@correo.com",
+  password: "ST6CGnDqyReAjrn",
 });
 
 const rules = {
@@ -82,8 +83,7 @@ const rules = {
 };
 
 onMounted(() => {
-  window.dataLayer = window.dataLayer || [];
-  dataLayer.push({
+  pushToDataLayer({
     event: "page_view_custom",
     page_url: route("show-login-form"),
     page_name: "Login",
@@ -99,19 +99,6 @@ const submit = async () => {
     console.log("Invalid form");
     return;
   }
-
-  /* axios
-    .post(route("login"), {
-      email: form.email,
-      password: form.password,
-    })
-    .then((response) => {
-      router.visit(route("rewards-catalog.index"));
-    })
-    .catch((error) => {
-      // TODO: Mostrar los errores en la interfaz de usuario
-      console.log("Login failed", error.response.data);
-    }); */
 
   router.post(
     route("login"),
@@ -130,6 +117,3 @@ const submit = async () => {
   );
 };
 </script>
-
-<style>
-</style>
