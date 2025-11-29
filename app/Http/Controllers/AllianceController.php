@@ -11,6 +11,8 @@ class AllianceController extends Controller
     {
         return Inertia::render('Alliances', [
             'category' => session('category'),
+            'username' => env('API_USERNAME'),
+            'password' => env('API_PASSWORD'),
         ]);
     }
 }

@@ -110,6 +110,8 @@ import { pushToDataLayer } from "../utils/dataLayer";
 
 const props = defineProps({
   category: String,
+  username: String,
+  password: String,
 });
 
 const alliances = ref([]);
@@ -128,8 +130,8 @@ onMounted(async () => {
 
 const setApiToken = async () => {
   const response = await axios.post(route("api.login"), {
-    username: "operador",
-    password: "operador",
+    username: props.username,
+    password: props.password,
   });
 
   sessionStorage.setItem("api_token", response.data.token);

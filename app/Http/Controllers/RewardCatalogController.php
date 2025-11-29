@@ -11,6 +11,19 @@ class RewardCatalogController extends Controller
 {
     public function index(Request $request)
     {
+        try {
+            $response = $this->getPrizesByCustomer();
+
+            return Inertia::render('RewardsCatalog', [
+                'prizeList' => $response->prizeList,
+            ]);
+        } catch (Exception $e) {
+            return redirect()->route('show-login-form')->withErrors(['login_error' => $e->getMessage()]);
+        }
+    }
+
+    public function getPrizesByCustomer()
+    {
         $client = new SoapClient(env('TESTFIDELY_CUSTOMER_AREA_URL'));
 
         $array = [
@@ -42,13 +55,9 @@ class RewardCatalogController extends Controller
         $response = $client->GetPrizesByCustomer($array);
 
         if ($response->answerCode != 0) {
-            $request->session()->flush();
-
-            return redirect()->route('show-login-form')->withErrors(['login_error' => 'Su sesión ha terminado']);
+            throw new Exception('Su sesión ha terminado');
         }
 
-        return Inertia::render('RewardsCatalog', [
-            'prizeList' => $response->prizeList
-        ]);
+        return $response;
     }
 }

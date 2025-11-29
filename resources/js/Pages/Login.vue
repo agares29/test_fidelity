@@ -100,8 +100,8 @@ const showPassword = ref(false);
 const continueText = ref("Continuar");
 
 const form = reactive({
-  email: "gerardo.lopez@correo.com",
-  password: "ST6CGnDqyReAjrn",
+  email: "",
+  password: "",
 });
 
 const rules = {
