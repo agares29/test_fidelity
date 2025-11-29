@@ -23,7 +23,7 @@
 
               <div v-if="v$.email.$error" class="error-text">
                 <div v-for="e in v$.email.$errors" :key="e.$uid">
-                  {{ e.$message }}
+                  {{ t("validation." + e.$validator) }}
                 </div>
               </div>
             </div>
@@ -42,31 +42,15 @@
                 @click="showPassword = !showPassword"
                 class="eye-toggle"
                 aria-label="Mostrar/Ocultar contraseña"
+                style="top: 34px"
               >
-                <svg
-                  class="w-6 h-6 text-gray-800"
-                  aria-hidden="true"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke="currentColor"
-                    stroke-width="2"
-                    d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z"
-                  />
-                  <path
-                    stroke="currentColor"
-                    stroke-width="2"
-                    d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                  />
-                </svg>
+                <EyeIcon v-if="!showPassword" />
+                <EyeClosedIcon v-if="showPassword" />
               </button>
+
               <div v-if="v$.password.$error" class="error-text">
                 <div v-for="e in v$.password.$errors" :key="e.$uid">
-                  {{ e.$message }}
+                  {{ t("validation." + e.$validator) }}
                 </div>
               </div>
             </div>
@@ -80,13 +64,16 @@
                 ¿Necesitas ayuda?
               </a>
             </div>
-            <div class="alert-input">
+
+            <div class="alert-input" v-if="loginError != ''">
               <span class="alert-icon"></span>
-              <span class="alert-text">Contraseña incorrecta.</span>
+              <span class="alert-text">{{ loginError }}</span>
             </div>
 
             <div class="text-right">
-              <button class="btn-login" type="submit">Continuar</button>
+              <button class="btn-login" type="submit">
+                {{ continueText }}
+              </button>
             </div>
           </form>
         </div>
@@ -96,12 +83,21 @@
 </template>
 
 <script setup>
-import { reactive, onMounted } from "vue";
+import { ref, reactive, onMounted } from "vue";
 import { router } from "@inertiajs/vue3";
 import axios from "axios";
 import { useVuelidate } from "@vuelidate/core";
 import { required, email } from "@vuelidate/validators";
 import { pushToDataLayer } from "../utils/dataLayer";
+import EyeIcon from "../components/icons/Eye.vue";
+import EyeClosedIcon from "../components/icons/EyeClosed.vue";
+
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
+
+const showPassword = ref(false);
+
+const continueText = ref("Continuar");
 
 const form = reactive({
   email: "gerardo.lopez@correo.com",
@@ -113,6 +109,8 @@ const rules = {
   password: { required },
 };
 
+const v$ = useVuelidate(rules, form);
+
 onMounted(() => {
   pushToDataLayer({
     event: "page_view_custom",
@@ -121,7 +119,7 @@ onMounted(() => {
   });
 });
 
-const v$ = useVuelidate(rules, form);
+const loginError = ref("");
 
 const submit = async () => {
   const result = await v$.value.$validate();
@@ -131,6 +129,8 @@ const submit = async () => {
     return;
   }
 
+  continueText.value = "Cargando...";
+
   router.post(
     route("login"),
     {
@@ -138,11 +138,17 @@ const submit = async () => {
       password: form.password,
     },
     {
+      preserveScroll: true,
       onSuccess: () => {
-        console.log("Login successful");
+        pushToDataLayer({
+          event: "cta_click",
+          status: "login",
+        });
       },
       onError: (errors) => {
-        console.log("Login failed", errors);
+        continueText.value = "Continuar";
+        loginError.value = errors.login_error;
+        sessionStorage.clear();
       },
     }
   );

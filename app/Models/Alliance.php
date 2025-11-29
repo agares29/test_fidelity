@@ -12,4 +12,11 @@ class Alliance extends Model
         'usage_date',
         'registration_date'
     ];
+
+    /* RELATIONSHIPS */
+
+    public function client_category()
+    {
+        return $this->belongsTo(ClientCategory::class);
+    }
 }

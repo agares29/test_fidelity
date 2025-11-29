@@ -11,7 +11,11 @@ class AllianceController extends Controller
 {
     public function index(Request $request)
     {
-        $alliances = Alliance::where('status', 1)->paginate(6);
+        $category = $request->category;
+        $alliances = Alliance::where('status', 1)
+            ->whereHas('client_category', function ($query) use ($category) {
+                $query->where('name', $category);
+            })->paginate(6);
 
         return response()->json([
             'status'    => 'success',

@@ -1,0 +1,41 @@
+@use 'variables' as *;
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+}
+
+.error-title {
+    font-size: 5rem;
+    color: #e5005a;
+    margin-bottom: 1rem;
+}
+
+.error-message {
+    font-size: 2rem;
+    color: $color-gray-02;
+    margin-bottom: 0.5rem;
+}
+
+.error-desc {
+    color: #555;
+    margin-bottom: 1.5rem;
+}
+
+.error-link {
+    background: #e5005a;
+    color: $color-white;
+    padding: 0.7rem 2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.error-link:hover {
+    opacity: 0.85;
+}

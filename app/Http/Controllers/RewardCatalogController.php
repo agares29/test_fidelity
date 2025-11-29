@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use SoapClient;
 
 class RewardCatalogController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $client = new SoapClient(env('TESTFIDELY_CUSTOMER_AREA_URL'));
 
@@ -39,7 +40,12 @@ class RewardCatalogController extends Controller
         ];
 
         $response = $client->GetPrizesByCustomer($array);
-        // dd($response);
+
+        if ($response->answerCode != 0) {
+            $request->session()->flush();
+
+            return redirect()->route('show-login-form')->withErrors(['login_error' => 'Su sesión ha terminado']);
+        }
 
         return Inertia::render('RewardsCatalog', [
             'prizeList' => $response->prizeList

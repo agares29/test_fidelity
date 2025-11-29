@@ -9,6 +9,8 @@ class AllianceController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Alliances');
+        return Inertia::render('Alliances', [
+            'category' => session('category'),
+        ]);
     }
 }

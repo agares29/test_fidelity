@@ -11,7 +11,7 @@ class AllianceSeeder extends Seeder
     public function run()
     {
         $alliances = [];
-        for ($i = 1; $i <= 80; $i++) {
+        for ($i = 1; $i <= 50; $i++) {
             $alliances[] = [
                 'name' => 'Alliance ' . $i,
                 'status' => 1,

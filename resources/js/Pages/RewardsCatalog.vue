@@ -1,5 +1,16 @@
 <template>
   <layout>
+    <section>
+      <div>
+        <div class="banner-image">
+          <img
+            :src="'/images/banners/banner-home1.jpg'"
+            alt="¡LLENA TU HOGAR CON BUENA ENERGÍA!"
+          />
+        </div>
+      </div>
+    </section>
+
     <section class="catalog-section container">
       <h1 class="catalog-title">Catálogo de premios</h1>
       <p class="catalog-description">
@@ -8,40 +19,50 @@
         más.
       </p>
 
-      <div class="catalog-controls row">
-        <div class="col-6">
-          <input
-            type="text"
-            v-model="search"
-            class="catalog-search"
-            placeholder="Buscar premios..."
-          />
+      <div class="catalog-row">
+        <div class="catalog-filter-group">
+          <div class="search-wrapper">
+            <Search />
+
+            <input
+              type="text"
+              v-model="search"
+              class="catalog-search"
+              placeholder="Buscar premios..."
+            />
+          </div>
         </div>
 
-        <div class="col-6 catalog-sort">
-          <select v-model="sortOption">
-            <option value="">Ordenar por</option>
-            <option value="asc-cost">De menor a mayor costo</option>
-            <option value="desc-cost">De mayor a menor costo</option>
-            <option value="az">De la A a la Z</option>
-            <option value="za">De la Z a la A</option>
-          </select>
+        <div></div>
+        <div></div>
 
-          <button class="catalog-close">✕</button>
+        <div class="catalog-sort-group">
+          <div class="catalog-sort">
+            <select v-model="sortOption">
+              <option value="">Ordenar por</option>
+              <option value="asc-cost">De menor a mayor costo</option>
+              <option value="desc-cost">De mayor a menor costo</option>
+              <option value="az">De la A a la Z</option>
+              <option value="za">De la Z a la A</option>
+            </select>
+            <button class="catalog-close" @click="clearSort">✕</button>
+          </div>
         </div>
       </div>
 
-      <div class="row">
+      <div>
         <div class="col-12" v-if="search">
-          Resultados de Búsqueda
-          <div>{{ search }}</div>
-          <div v-if="paginatedList.length == 0">
+          <div class="search-results-title">Resultados de Búsqueda</div>
+          <div class="search-query">{{ search }}</div>
+          <div v-if="paginatedList.length == 0" class="search-no-results">
             Parece que no hay coincidencias. Intenta con otros filtros o
             palabras
           </div>
         </div>
+      </div>
 
-        <div class="col-3" v-for="item in paginatedList" :key="item.id">
+      <div class="catalog-row">
+        <div class="catalog-col" v-for="item in paginatedList" :key="item.id">
           <div class="catalog-item">
             <img
               :src="item.pathImageAbsolute"
@@ -50,18 +71,24 @@
             />
             <h2 class="catalog-item-title">{{ item.name }}</h2>
             <div class="catalog-points">
-              {{ item.points }} <span>Puntos</span>
+              {{ item.points }}
+              <p class="points-label">Puntos</p>
             </div>
             <button class="catalog-btn" @click="seeMore(item)">Ver más</button>
           </div>
         </div>
       </div>
 
-      <div class="catalog-pagination">
-        <button @click="goToPage(1)" :disabled="currentPage === 1">
+      <div class="catalog-pagination" v-if="paginatedList.length > 0">
+        <button
+          class="pagination-btn"
+          @click="goToPage(1)"
+          :disabled="currentPage === 1"
+        >
           &laquo;
         </button>
         <button
+          class="pagination-btn"
           @click="goToPage(currentPage - 1)"
           :disabled="currentPage === 1"
         >
@@ -70,18 +97,20 @@
         <span
           v-for="page in totalPages"
           :key="page"
-          :class="{ active: page === currentPage }"
+          :class="['pagination-page', { active: page === currentPage }]"
           @click="goToPage(page)"
         >
           {{ page }}
         </span>
         <button
+          class="pagination-btn"
           @click="goToPage(currentPage + 1)"
           :disabled="currentPage === totalPages"
         >
           &gt;
         </button>
         <button
+          class="pagination-btn"
           @click="goToPage(totalPages)"
           :disabled="currentPage === totalPages"
         >
@@ -95,6 +124,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from "vue";
 import { pushToDataLayer } from "../utils/dataLayer";
+import Search from "../components/icons/Search.vue";
 
 const props = defineProps({
   prizeList: Array,
@@ -115,6 +145,10 @@ onMounted(() => {
 
   originalList.value = [...props.prizeList];
 });
+
+const clearSort = () => {
+  sortOption.value = "";
+};
 
 const seeMore = (item) => {
   pushToDataLayer({

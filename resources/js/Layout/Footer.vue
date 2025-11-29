@@ -3,18 +3,29 @@
     <div class="footer-main">
       <div class="footer-left">
         <div class="footer-info">
-          Fidelity 2025
-          <span>|</span> Conecta <span>|</span> Todos los derechos reservados
+          <div class="footer-info-block">Fidelity 2025</div>
+          <span class="footer-info-sep">|</span>
+          <div class="footer-info-block">Conecta</div>
+          <span class="footer-info-sep">|</span>
+          <div class="footer-info-block">Todos los derechos reservados</div>
         </div>
 
         <div class="footer-links">
-          <a href="#">Preguntas Frecuentes</a>
-          <span>|</span>
-          <a href="#">Términos y Condiciones</a>
-          <span>|</span>
-          <a href="#">Política de privacidad de datos</a>
-          <span>|</span>
-          <a href="#">Política de Cookies</a>
+          <div class="footer-link-block">
+            <a href="#">Preguntas Frecuentes</a>
+          </div>
+          <span class="footer-link-sep">|</span>
+          <div class="footer-link-block">
+            <a href="#">Términos y Condiciones</a>
+          </div>
+          <span class="footer-link-sep">|</span>
+          <div class="footer-link-block">
+            <a href="#">Política de privacidad de datos</a>
+          </div>
+          <span class="footer-link-sep">|</span>
+          <div class="footer-link-block">
+            <a href="#">Política de Cookies</a>
+          </div>
         </div>
       </div>
 

@@ -1,22 +1,22 @@
 <template>
   <layout>
-    <!-- <div>
-      <div v-for="alliance in alliances" :key="alliance.id">
-        {{ alliance.name }}
-
-        <v-btn @click="markUsage(alliance.id)">Obtener Alianza</v-btn>
+    <section>
+      <div>
+        <div class="banner-image">
+          <img :src="'/images/banners/banner-alianza.jpg'" alt="Alianzas" />
+        </div>
       </div>
-    </div> -->
+    </section>
 
     <section class="alliances-section container">
-      <p class="alliances-description">
+      <p class="alliance-description">
         Con las Alianzas Conecta encontrarás múltiples opciones para cada
         <b>momento de tu vida</b>. Podrás: <b>hacer, comprar, ir y saber</b>.
         ¡Descúbrelas y disfruta!
       </p>
 
-      <div class="row">
-        <div class="col-4" v-for="alliance in alliances" :key="alliance.id">
+      <div class="alliances-row">
+        <div v-for="alliance in alliances" :key="alliance.id">
           <div class="alliance-card-flip">
             <div class="alliance-card-inner">
               <!-- Front -->
@@ -34,21 +34,29 @@
                 <p class="alliance-desc">
                   {{ alliance.description }}
                 </p>
-                <button @click="markUsage(alliance)" class="alliance-link">
+                <a @click="markUsage(alliance)" class="alliance-link pointer">
                   OBTENER ALIANZA
-                </button>
+                </a>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="alliances-results">1 – 6 de 21 Resultados</div>
+      <div class="alliances-results text-center mt-5 mb-5">
+        {{ from }} - {{ to }} de {{ total }} Resultados
+      </div>
+
       <div class="catalog-pagination">
-        <button @click="goToPage(1)" :disabled="currentPage === 1">
+        <button
+          class="pagination-btn"
+          @click="goToPage(1)"
+          :disabled="currentPage === 1"
+        >
           &laquo;
         </button>
         <button
+          class="pagination-btn"
           @click="goToPage(currentPage - 1)"
           :disabled="currentPage === 1"
         >
@@ -57,18 +65,20 @@
         <span
           v-for="page in totalPages"
           :key="page"
-          :class="{ active: page === currentPage }"
+          :class="['pagination-page', { active: page === currentPage }]"
           @click="goToPage(page)"
         >
           {{ page }}
         </span>
         <button
+          class="pagination-btn"
           @click="goToPage(currentPage + 1)"
           :disabled="currentPage === totalPages"
         >
           &gt;
         </button>
         <button
+          class="pagination-btn"
           @click="goToPage(totalPages)"
           :disabled="currentPage === totalPages"
         >
@@ -80,11 +90,11 @@
     <div v-if="showDialog" class="modal-overlay">
       <div class="modal-dialog">
         <h2 class="modal-title">Alianza obtenida</h2>
-        <h3 class="modal-subtitle">{{ dialogData.name }}</h3>
+        <h3 class="modal-subtitle">{{ selectedAlliance.name }}</h3>
         <p class="modal-desc">
-          {{ dialogData.description }}<br />
-          <span v-if="dialogData.folio"
-            >utilizando el folio {{ dialogData.folio }}</span
+          {{ selectedAlliance.description }}<br />
+          <span v-if="selectedAlliance.folio"
+            >utilizando el folio {{ selectedAlliance.folio }}</span
           >
         </p>
         <button class="modal-btn" @click="showDialog = false">Cerrar</button>
@@ -98,41 +108,47 @@ import axios from "axios";
 import { onMounted, ref } from "vue";
 import { pushToDataLayer } from "../utils/dataLayer";
 
+const props = defineProps({
+  category: String,
+});
+
 const alliances = ref([]);
 
-onMounted(() => {
+onMounted(async () => {
   pushToDataLayer({
     event: "page_view_custom",
     page_url: route("alliances.index"),
     page_name: "Alliances",
   });
 
-  if (!sessionStorage.getItem("api_token")) setApiToken();
+  if (!sessionStorage.getItem("api_token")) await setApiToken();
 
   getAlliances();
 });
 
-const setApiToken = () => {
-  axios
-    .post(route("api.login"), {
-      username: "operator",
-      password: "operator",
-    })
-    .then((response) => {
-      sessionStorage.setItem("api_token", response.data.token);
-    });
+const setApiToken = async () => {
+  const response = await axios.post(route("api.login"), {
+    username: "operador",
+    password: "operador",
+  });
+
+  sessionStorage.setItem("api_token", response.data.token);
 };
 
 const currentPage = ref(1);
 const totalPages = ref(0);
 const totalAlliances = ref(0);
 const perPage = ref(0);
+const from = ref(0);
+const to = ref(0);
+const total = ref(0);
 
 const getAlliances = () => {
   axios
     .get(
       route("api.alliances.index", {
         page: currentPage.value,
+        category: props.category,
       }),
       {
         headers: {
@@ -145,6 +161,9 @@ const getAlliances = () => {
       totalPages.value = response.data.alliances.last_page;
       totalAlliances.value = response.data.alliances.total;
       perPage.value = response.data.alliances.per_page;
+      from.value = response.data.alliances.from;
+      to.value = response.data.alliances.to;
+      total.value = response.data.alliances.total;
 
       if (currentPage.value > totalPages.value) {
         currentPage.value = totalPages.value;
@@ -177,6 +196,7 @@ const markUsage = (alliance) => {
         price_name: alliance.name,
       });
 
+      selectedAlliance.value = alliance;
       showDialog.value = true;
 
       totalAlliances.value -= 1;
@@ -192,5 +212,5 @@ const markUsage = (alliance) => {
 
 /* Dialog */
 const showDialog = ref(false);
-const dialogData = ref({ name: "", description: "", folio: "" });
+const selectedAlliance = ref({ name: "", description: "", folio: "" });
 </script>

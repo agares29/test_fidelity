@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use SoapClient;
@@ -10,7 +11,15 @@ class AuthController extends Controller
 {
     public function showLoginForm()
     {
+        $this->checkLogged();
         return Inertia::render('Login');
+    }
+
+    public function checkLogged()
+    {
+        if (session()->has('sessionID')) {
+            return redirect()->route('rewards-catalog.index')->send();
+        }
     }
 
     public function login(Request $request)
@@ -24,7 +33,7 @@ class AuthController extends Controller
             $customer = $this->makeLogin($synchro, $customerList, $data);
 
             return redirect()->route('rewards-catalog.index');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->back()->withErrors(['login_error' => $e->getMessage()]);
         }
     }
@@ -43,7 +52,7 @@ class AuthController extends Controller
         $response = $client->SynchroAndLogin($array);
 
         if ($response->answerCode != 0) {
-            throw new \Exception('Ups! Hay un error con las claves de synchroAndLogin');
+            throw new Exception('Error claves synchroAndLogin.');
         }
 
         return $response;
@@ -72,15 +81,15 @@ class AuthController extends Controller
         $response = $client->SearchCustomerByPersonalData($array);
 
         if ($response->answerCode != 0) {
-            throw new \Exception('Ups! Se presento un error con SearchCustomerByPersonalData.');
+            throw new Exception('Error SearchCustomerByPersonalData.');
         }
 
         if (!isset($response->customerList)) {
-            throw new \Exception('Por favor verifica las claves de acceso.');
+            throw new Exception('Correo electrónico incorrecto.');
         }
 
         if ($response->customerList->status != 1 || !in_array($response->customerList->customer_area_status, [1, 4])) {
-            throw new \Exception('La cuenta no se encuentra registrada en nuestro sistema.');
+            throw new Exception('Cuenta no registrada.');
         }
 
         return $response;
@@ -98,7 +107,7 @@ class AuthController extends Controller
         $response = $client->Synchro($array);
 
         if ($response->answerCode != 0) {
-            throw new \Exception('Ups! Se presento un error con synchro.');
+            throw new Exception('Error con Synchro.');
         }
 
         return $response;
@@ -122,7 +131,7 @@ class AuthController extends Controller
         $response = $client->Login($array);
 
         if ($response->answerCode != 0) {
-            throw new \Exception('Por favor verifica las claves de acceso.');
+            throw new Exception('Contraseña incorrecta.');
         }
 
         session(['sessionID' => $synchro->session]);

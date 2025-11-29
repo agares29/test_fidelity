@@ -1,0 +1,6 @@
+{
+    "validation": {
+        "required": "Campo obligatorio",
+        "email": "Correo electrónico inválido"
+    }
+}

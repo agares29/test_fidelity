@@ -1,24 +1,29 @@
+@use 'variables' as *;
+
 header {
     width: 100%;
     padding-left: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #ffffff;
+    background: $color-white;
+    border-bottom: 2px solid $color-gray-01;
 }
 
 .header-right {
     display: flex;
     align-items: center;
     gap: 32px;
+    text-align: left;
 }
 
 .header-link {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #ff0f64;
+    color: $color-primary;
     text-decoration: none;
+    padding: 25px;
 }
 
 .header-link-main {
@@ -26,11 +31,21 @@ header {
     align-items: center;
     gap: 8px;
     background: #ff3b8d;
-    color: #fff;
-    padding: 25px 26px;
+    color: $color-white;
+    padding: 25px;
     text-decoration: none;
 }
 
 .header-icon {
     width: 28px;
+}
+
+@media (max-width: 650px) {
+    .header-link-main {
+        padding: 5px;
+    }
+
+    .header-link {
+        padding: 0px;
+    }
 }

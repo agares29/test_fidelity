@@ -7,6 +7,9 @@ use App\Http\Middleware\CheckSessionID;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'showLoginForm'])->name('show-login-form');
+Route::get('/login', function () {
+    return redirect()->route('show-login-form');;
+});
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
